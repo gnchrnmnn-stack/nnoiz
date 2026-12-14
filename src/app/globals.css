@@ -1,26 +1,19 @@
 @import "tailwindcss";
-
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-}
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Arial, Helvetica, sans-serif; }
+.poster { position: relative; width: 100%; overflow: hidden; display: flex; flex-direction: column; padding: 6%; isolation: isolate; container-type: inline-size; }
+.poster-top,.poster-footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 800; letter-spacing: .13em; font-size: clamp(5px,1.7cqw,9px); z-index: 2; }
+.poster-art { position: absolute; inset: 10% 0 17%; display: grid; place-items: center; z-index: -1; }
+.poster-orb { position: absolute; width: 76%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff9, var(--accent) 30%, transparent 73%); filter: blur(10px); opacity: .95; }
+.poster-rings { position: absolute; width: 57%; aspect-ratio: 1; border: 1px solid var(--accent); border-radius: 50%; box-shadow: 0 0 0 17px #ffffff0b,0 0 0 35px #ffffff0b,0 0 0 55px #ffffff09,0 0 0 78px #ffffff06; transform: rotate(-28deg) scaleY(.72); }
+.poster-bottom { margin-top: auto; z-index: 2; }
+.poster-bottom h1 { margin: 0; font-weight: 950; letter-spacing: -.075em; line-height: .94; overflow-wrap: anywhere; text-transform: uppercase; }
+.poster-bottom p { font-size: clamp(9px,3cqw,16px); letter-spacing: .3em; font-weight: 700; margin: 12px 0 24px; overflow-wrap: anywhere; }
+.poster-footer { padding-top: 10px; border-top: 1px solid currentColor; }
+.poster--brutalist .poster-orb { border-radius: 0; width: 90%; transform: rotate(-20deg); filter: none; background: linear-gradient(135deg,var(--accent) 0 48%,transparent 48% 54%,var(--accent) 54%); }
+.poster--brutalist .poster-rings { border-radius: 0; transform: rotate(20deg); }
+.poster--retro .poster-orb { filter: blur(2px); background: repeating-radial-gradient(circle,var(--accent) 0 9px,#0000 11px 23px); opacity: .8; }
+.poster--retro .poster-rings { transform: rotate(20deg) scaleY(.5); }
+.poster--futuristic .poster-orb { background: conic-gradient(from 20deg,transparent,var(--accent),#fff,transparent,var(--accent),transparent); filter: blur(14px); }
+.poster--futuristic .poster-rings { transform: rotate(50deg) scaleY(.32); box-shadow: 0 0 16px var(--accent),0 0 0 30px #ffffff0a,0 0 0 65px #ffffff0a; }
