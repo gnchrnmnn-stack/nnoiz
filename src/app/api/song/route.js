@@ -48,6 +48,7 @@ function toTrack(result) {
     artist: result.artistName,
     album: result.collectionName,
     genre: result.primaryGenreName,
+    previewUrl: result.previewUrl || null,
     artwork: result.artworkUrl100?.replace("100x100bb", "600x600bb"),
   };
 }
