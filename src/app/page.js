@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { toPng } from "html-to-image";
 import { Download, RotateCcw, Music2, SlidersHorizontal } from "lucide-react";
+import SongPreview from "./song-preview";
 
 const styles = ["abstract", "brutalist", "retro", "futuristic"];
 const presets = {
@@ -30,6 +31,8 @@ export default function Home() {
   const posterRef = useRef(null);
   const [songQuery, setSongQuery] = useState("");
   const [matches, setMatches] = useState([]);
+  const [selectedTrack, setSelectedTrack] = useState(null);
+  const selectionRef = useRef(0);
   const [title, setTitle] = useState("AFTER HOURS");
   const [artist, setArtist] = useState("THE WEEKND");
   const [topLine, setTopLine] = useState("VISUAL SOUND / 001");
@@ -50,6 +53,8 @@ export default function Home() {
   }
 
   function reset() {
+    selectionRef.current += 1;
+    setSelectedTrack(null);
     setSongQuery("");
     setMatches([]);
     setTitle("AFTER HOURS");
@@ -64,6 +69,8 @@ export default function Home() {
   }
 
   async function applyTrack(track) {
+    const selection = ++selectionRef.current;
+    setSelectedTrack({ ...track, selectionId: selection });
     setTitle(track.title);
     setArtist(track.artist || "UNKNOWN ARTIST");
     setTopLine(track.album ? track.album.toUpperCase() : "TRACK FOUND");
@@ -72,6 +79,7 @@ export default function Home() {
     setStyle(generatedStyle);
     if (track.artwork) {
       const colorsFromArtwork = await getArtworkColors(track.artwork);
+      if (selection !== selectionRef.current) return;
       setColors(colorsFromArtwork || presets[generatedStyle]);
     } else {
       setColors(presets[generatedStyle]);
@@ -96,7 +104,7 @@ export default function Home() {
 
       if (result.tracks) {
         setMatches(result.tracks);
-        await applyTrack(result.tracks[0]);
+        setSelectedTrack(null);
       } else {
         setMatches([]);
         await applyTrack(result);
@@ -298,6 +306,8 @@ export default function Home() {
               onChange={(event) => {
                 setSongQuery(event.target.value);
                 setMatches([]);
+                setSelectedTrack(null);
+                selectionRef.current += 1;
               }}
               placeholder="Song name or Spotify/YouTube link"
               maxLength={250}
@@ -310,19 +320,21 @@ export default function Home() {
             >
               {lookupBusy ? "Searching..." : "Find track"}
             </button>
-            {matches.length > 1 && (
-              <div className="mt-3 max-h-48 space-y-1 overflow-y-auto" aria-label="Matching tracks">
-                {matches.map((track, index) => (
-                  <button
-                    key={`${track.title}-${track.artist}-${index}`}
-                    type="button"
-                    onClick={() => applyTrack(track)}
-                    className="w-full rounded-lg px-3 py-2 text-left text-xs hover:bg-white/10"
-                  >
-                    <span className="block font-semibold">{track.title}</span>
-                    <span className="text-white/50">{track.artist}</span>
-                  </button>
-                ))}
+            {(matches.length > 0 || selectedTrack) && (
+              <div className="mt-3 max-h-72 space-y-1 overflow-y-auto" aria-label="Matching tracks">
+                {(matches.length ? matches : [selectedTrack]).map((track, index) => {
+                  const selected = selectedTrack?.title === track.title
+                    && selectedTrack?.artist === track.artist
+                    && selectedTrack?.previewUrl === track.previewUrl;
+                  return (
+                    <SongPreview
+                      key={`${track.title}-${track.artist}-${index}`}
+                      track={track}
+                      selected={selected}
+                      onSelect={applyTrack}
+                    />
+                  );
+                })}
               </div>
             )}
           </form>
